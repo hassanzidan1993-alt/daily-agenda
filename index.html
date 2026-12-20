@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17243a">
+<title>جدول أعمال</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#17243a;--muted:#718096;--accent:#315efb;--line:#e7ebf2;--green:#16865b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#17243a,#29486b);color:white;padding:26px 20px 30px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:.2px}.sub{color:#c8d4e5;font-size:13px;margin-top:6px}
+h1{font-size:25px;margin:22px 0 5px}.date{font-size:13px;color:#d6e0ec}
+main{max-width:720px;margin:-12px auto 30px;padding:0 15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--card);padding:14px 10px;border-radius:15px;box-shadow:0 5px 18px #182b4510}.num{font-size:24px;font-weight:800}.label{font-size:12px;color:var(--muted)}
+.panel{background:var(--card);padding:17px;border-radius:18px;margin-top:14px;box-shadow:0 5px 18px #182b4509}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}h2{font-size:17px;margin:0}
+button,input,select{font:inherit}button{border:0;cursor:pointer}.add{background:var(--accent);color:white;border-radius:12px;padding:10px 14px;font-weight:700}
+form{display:grid;gap:10px}.field{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fbfcfe;color:var(--ink);outline:none}.field:focus{border-color:#8ba3ff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.primary{background:var(--accent);color:white;padding:12px;border-radius:11px;font-weight:700}
+.filters{display:flex;gap:7px;overflow:auto;padding-bottom:5px}.filter{white-space:nowrap;background:#f0f3f8;color:#536176;padding:8px 12px;border-radius:20px;font-size:12px}.filter.active{background:#e7edff;color:#254ee5;font-weight:700}
+.task{display:flex;align-items:flex-start;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.task:last-child{border-bottom:0}.tick{width:21px;height:21px;accent-color:var(--green);margin-top:2px}.taskbody{flex:1;min-width:0}.tasktitle{font-weight:650;overflow-wrap:anywhere}.done .tasktitle{text-decoration:line-through;color:#99a3b2}.meta{font-size:11px;color:var(--muted);margin-top:5px;display:flex;gap:8px;flex-wrap:wrap}.priority{border-radius:20px;padding:2px 8px;background:#fff2e8;color:#b75a13}.priority.high{background:#ffeded;color:#c33}.priority.low{background:#eaf7f0;color:#16865b}.del{background:transparent;color:#a0a9b6;font-size:18px;padding:0 5px}.empty{text-align:center;color:var(--muted);padding:25px 5px;font-size:13px}
+.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;background:var(--green);width:0;transition:width .2s}
+footer{text-align:center;color:#9aa4b2;font-size:11px;padding:18px}
+@media(min-width:600px){header{padding-left:max(calc((100% - 690px)/2),25px);padding-right:max(calc((100% - 690px)/2),25px)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">✦ جدول أعمال</div><div>☰</div></div>
+ <h1>خطّط يومك بذكاء</h1><div class="sub">كل إنجاز كبير يبدأ بمهمة صغيرة.</div>
+ <div class="date" id="today"></div>
+</header>
+<main>
+ <section class="stats">
+  <div class="stat"><div class="num" id="total">0</div><div class="label">كل المهام</div></div>
+  <div class="stat"><div class="num" id="completed">0</div><div class="label">مكتملة</div></div>
+  <div class="stat"><div class="num" id="remaining">0</div><div class="label">متبقية</div></div>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h2>إضافة مهمة جديدة</h2><span>＋</span></div>
+  <form id="taskForm">
+   <input class="field" id="title" placeholder="ما المهمة التي تريد إنجازها؟" maxlength="100" required>
+   <div class="grid">
+    <input class="field" id="date" type="date" required>
+    <input class="field" id="time" type="time">
+   </div>
+   <div class="grid">
+    <select class="field" id="priority"><option value="normal">أولوية عادية</option><option value="high">مهمة جداً</option><option value="low">أولوية منخفضة</option></select>
+    <select class="field" id="category"><option>شخصي</option><option>عمل</option><option>تعلم</option><option>صحة</option><option>موعد</option></select>
+   </div>
+   <button class="primary" type="submit">＋ أضف إلى جدول الأعمال</button>
+  </form>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h2>مهامي</h2><span style="font-size:12px;color:#718096" id="progressText">0% منجز</span></div>
+  <div class="progress"><div class="bar" id="progressBar"></div></div>
+  <div class="filters" style="margin-top:15px">
+   <button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="today">اليوم</button><button class="filter" data-filter="open">غير المكتملة</button><button class="filter" data-filter="done">المكتملة</button>
+  </div>
+  <div id="tasks"><div class="empty">لا توجد مهام بعد. أضف أول مهمة وابدأ الإنجاز.</div></div>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h2>اقتراح ذكي لتنظيم يومك</h2>✧</div>
+  <div id="smartTip" style="font-size:13px;color:#59677b;line-height:1.8">أضف مهامك وحدد الأولوية والموعد، وسنقترح عليك ترتيباً عملياً لها.</div>
+  <button class="add" style="margin-top:12px" id="suggest">رتّب مهامي</button>
+ </section>
+</main>
+<footer>بياناتك محفوظة على هذا الجهاز · جدول أعمال</footer>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date(); const localDate=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+$('today').textContent=today.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+$('date').value=localDate(today);
+let tasks=[]; try{tasks=JSON.parse(localStorage.getItem('zidanPlannerTasks')||'[]')}catch(e){}
+let filter='all';
+const save=()=>localStorage.setItem('zidanPlannerTasks',JSON.stringify(tasks));
+function render(){
+ const done=tasks.filter(t=>t.done).length, total=tasks.length, pct=total?Math.round(done/total*100):0;
+ $('total').textContent=total;$('completed').textContent=done;$('remaining').textContent=total-done;
+ $('progressText').textContent=pct+'% منجز';$('progressBar').style.width=pct+'%';
+ let shown=tasks.filter(t=>filter==='all'||(filter==='today'&&t.date===localDate(new Date()))||(filter==='open'&&!t.done)||(filter==='done'&&t.done));
+ shown.sort((a,b)=>(a.done-b.done)||a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')||({high:0,normal:1,low:2}[a.priority]-{high:0,normal:1,low:2}[b.priority]));
+ $('tasks').innerHTML=shown.length?'':'<div class="empty">لا توجد مهام في هذا التصنيف.</div>';
+ shown.forEach(t=>{
+  const el=document.createElement('div');el.className='task'+(t.done?' done':'');
+  const check=document.createElement('input');check.type='checkbox';check.className='tick';check.checked=t.done;check.setAttribute('aria-label','إكمال المهمة');check.onchange=()=>{t.done=check.checked;save();render()};
+  const body=document.createElement('div');body.className='taskbody';
+  const title=document.createElement('div');title.className='tasktitle';title.textContent=t.title;
+  const meta=document.createElement('div');meta.className='meta';
+  const d=new Date(t.date+'T00:00:00');meta.textContent=d.toLocaleDateString('ar-EG')+(t.time?' · '+t.time:'')+' · '+t.category;
+  const p=document.createElement('span');p.className='priority '+(t.priority==='high'?'high':t.priority==='low'?'low':'');p.textContent=t.priority==='high'?'مهمة جداً':t.priority==='low'?'منخفضة':'عادية';meta.append(' ',p);
+  body.append(title,meta);const del=document.createElement('button');del.className='del';del.textContent='×';del.title='حذف المهمة';del.onclick=()=>{if(confirm('هل تريد حذف هذه المهمة؟')){tasks=tasks.filter(x=>x.id!==t.id);save();render()}};
+  el.append(check,body,del);$('tasks').append(el);
+ });
+}
+$('taskForm').onsubmit=e=>{e.preventDefault();const title=$('title').value.trim();if(!title)return;tasks.push({id:Date.now(),title,date:$('date').value,time:$('time').value,priority:$('priority').value,category:$('category').value,done:false});save();$('title').value='';$('time').value='';filter='all';document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));render()};
+document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('suggest').onclick=()=>{
+ const open=tasks.filter(t=>!t.done).sort((a,b)=>({high:0,normal:1,low:2}[a.priority]-{high:0,normal:1,low:2}[b.priority])||a.date.localeCompare(b.date));
+ $('smartTip').textContent=open.length?'ابدأ أولاً بهذه المهمة: «'+open[0].title+'». '+(open[0].priority==='high'?'لأنها ذات أولوية عالية. ':'')+'بعدها انتقل إلى المهمة التالية، واترك المهام منخفضة الأولوية لوقت الفراغ.':'أحسنت! لا توجد مهام متبقية. أضف هدفاً جديداً لتحافظ على تقدمك.';
+};
+render();
+</script>
+</body></html>
