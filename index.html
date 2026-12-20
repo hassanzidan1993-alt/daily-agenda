@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17243a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>جدول أعمال</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#17243a;--muted:#718096;--accent:#315efb;--line:#e7ebf2;--green:#16865b}
@@ -101,5 +106,8 @@ $('suggest').onclick=()=>{
  $('smartTip').textContent=open.length?'ابدأ أولاً بهذه المهمة: «'+open[0].title+'». '+(open[0].priority==='high'?'لأنها ذات أولوية عالية. ':'')+'بعدها انتقل إلى المهمة التالية، واترك المهام منخفضة الأولوية لوقت الفراغ.':'أحسنت! لا توجد مهام متبقية. أضف هدفاً جديداً لتحافظ على تقدمك.';
 };
 render();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 </script>
 </body></html>
